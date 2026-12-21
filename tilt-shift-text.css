@@ -1,0 +1,45 @@
+/*!
+ * tilt-shift-text.css — core styles for the tilt-shift text effect.
+ * MIT License.
+ */
+
+.tst {
+  position: relative;
+}
+
+.tst__base,
+.tst__layer {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-clip: no-clip;
+  mask-clip: no-clip;
+}
+
+/* The real text stays in flow for layout, selection and screen readers.
+   Its mask keeps it visible only inside the sharp band. */
+.tst__base {
+  display: block;
+}
+
+.tst__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  padding: inherit;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tst__aniso,
+.tst__blur,
+.tst__scale,
+.tst__clone {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  transform-origin: 50% 50%;
+}
