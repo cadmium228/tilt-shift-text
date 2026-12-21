@@ -1,0 +1,25 @@
+/*!
+ * sand-text.css — core styles for the sand / dissolve text effect.
+ * MIT License.
+ */
+
+.st {
+  position: relative;
+}
+
+/* The real text keeps layout, selection and screen-reader access. */
+.st__base {
+  display: block;
+  color: transparent;
+}
+
+.st__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

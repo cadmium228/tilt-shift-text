@@ -1,416 +1,600 @@
 <!doctype html>
-<html lang="ru" data-zcode-design>
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tilt-Shift Text — наклонное размытие для HTML-текста</title>
-<meta name="description" content="Tilt-shift эффект для заголовков на HTML: наклонная плоскость фокуса, направленное размытие и ореол. Два файла, без зависимостей.">
-<meta name="theme-color" content="#e9e7e2">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Text Effects — наклонный фокус и песок для HTML-текста</title>
+<meta name="description" content="Два эффекта для HTML-заголовков на CSS и Canvas: tilt-shift размытие с наклонной плоскостью фокуса и растворение букв в зерне. Без зависимостей.">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%278%27%20fill%3D%27%231d1d1f%27%2F%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2716%27%20r%3D%274%27%20fill%3D%27%237dd3c8%27%2F%3E%3Ccircle%20cx%3D%2721%27%20cy%3D%2716%27%20r%3D%272.6%27%20fill%3D%27%237dd3c8%27%20opacity%3D%27.55%27%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="tilt-shift-text.css">
+<link rel="stylesheet" href="sand-text.css">
 <style>
+  @font-face {
+    font-family: "Onest";
+    src: url("assets/Onest.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
   :root {
-    --paper: #e9e7e2;
-    --sheet: #fffefb;
-    --ink: #04202f;
-    --ink-soft: #223a46;
-    --muted: #565f62;
-    --halo: #0e5c6d;
-    --line: rgba(4, 32, 47, .16);
-    --line-strong: rgba(4, 32, 47, .4);
-    --code-bg: #04202f;
-    --code-fg: #d9e5e8;
-    --sans: "Helvetica Neue", Helvetica, Arial, "Segoe UI", sans-serif;
-    --light: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-    --pad: clamp(24px, 2.3vw, 32px);
-    --maxw: 1320px;
-    --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.82%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%20seed%3D%277%27%2F%3E%3CfeColorMatrix%20type%3D%27matrix%27%20values%3D%270.5%200.5%200.5%200%20-0.25%20%200.5%200.5%200.5%200%20-0.25%20%200.5%200.5%200.5%200%20-0.25%20%200%200%200%200%200.08%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E");
+    color-scheme: light;
+
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --surface-2: #fafafc;
+    --ink: #1d1d1f;
+    --ink-2: #6e6e73;
+    --ink-3: #86868b;
+    --hairline: rgb(0 0 0 / .08);
+    --fill: rgb(0 0 0 / .04);
+    --fill-2: rgb(0 0 0 / .08);
+    --field-border: #86868b;
+    --accent: #0f766e;
+    --accent-hover: #0c635c;
+    --accent-pressed: #0a554f;
+    --accent-text: #0b5f58;
+    --focus: #0b5f58;
+    --on-accent: #ffffff;
+    --code-bg: #1d1d1f;
+    --code-fg: #f5f5f7;
+
+    --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --text-hero: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);
+    --text-title: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
+    --text-headline: clamp(1.25rem, 1.12rem + .45vw, 1.5rem);
+    --text-lead: clamp(1.125rem, 1rem + .5vw, 1.375rem);
+    --text-body: 1.0625rem;
+    --text-callout: .9375rem;
+    --text-caption: .8125rem;
+    --text-fine: .75rem;
+
+    --space-2: .5rem;
+    --space-3: .75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --section: clamp(3.5rem, 2.6rem + 3.6vw, 5.5rem);
+
+    --container: 75rem;
+    --gutter: clamp(1.25rem, 4vw, 3rem);
+    --header-h: 3.5rem;
+
+    --radius-field: 12px;
+    --radius-card: 22px;
+    --radius-panel: 28px;
+    --radius-pill: 999px;
+
+    --shadow-float: 0 1px 1px rgb(0 0 0 / .04), 0 4px 12px rgb(0 0 0 / .06), 0 16px 40px rgb(0 0 0 / .10);
+
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
+    --dur-hover: 180ms;
+    --dur-ui: 240ms;
+
+    --z-header: 40;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
 
-  html { scroll-behavior: smooth; }
+  html {
+    font-size: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    font-kerning: normal;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    accent-color: var(--accent);
+    caret-color: var(--accent);
+    scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
 
   body {
     margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: 400 16px/1.55 var(--sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    min-height: 100svh;
+    font-size: var(--text-body);
+    line-height: 1.5;
   }
 
-  /* Film grain over the whole sheet of paper, like the reference plate. */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 999;
-    pointer-events: none;
-    background-image: var(--noise);
-    background-size: 180px 180px;
-  }
-
-  ::selection { background: var(--halo); color: #fff; }
-
+  h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+  p { margin: 0; text-wrap: pretty; }
+  img, svg, canvas { display: block; }
+  button, input, output { font-family: inherit; }
   a { color: inherit; }
-  code { font-family: var(--mono); font-size: .9em; }
+  code { font-family: var(--font-mono); font-size: .92em; }
 
-  :focus-visible {
-    outline: 2px solid var(--halo);
-    outline-offset: 3px;
+  ::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
 
-  .wrap {
-    max-width: var(--maxw);
-    margin: 0 auto;
-    padding-left: var(--pad);
-    padding-right: var(--pad);
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
-  .eyebrow {
-    margin: 0;
-    font: 700 12px/1.2 var(--mono);
-    letter-spacing: .14em;
-    text-transform: uppercase;
+  .skip-link {
+    position: fixed;
+    top: .75rem;
+    left: .75rem;
+    z-index: 200;
+    padding: .75rem 1rem;
+    border-radius: var(--radius-field);
+    background: var(--surface);
     color: var(--ink);
+    font-size: var(--text-callout);
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: var(--shadow-float);
+    transform: translateY(-200%);
   }
+  .skip-link:focus { transform: none; }
+
+  .sentinel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
 
   /* ---------- header ---------- */
 
-  .site-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px 24px;
-    padding-top: 20px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-  }
+  .site-header { position: sticky; top: 0; z-index: var(--z-header); }
 
-  .brand {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 6px 0;
-    text-decoration: none;
-    font: 700 17px/1 var(--sans);
-    letter-spacing: -.01em;
-  }
-
-  .brand sup {
-    font: 400 12px/1 var(--mono);
-    letter-spacing: .08em;
-    color: var(--muted);
-  }
-
-  .site-header__meta {
-    font: 400 12px/1.4 var(--mono);
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .site-nav {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    font-size: 14px;
-    font-weight: 500;
-  }
-
-  .site-nav a {
-    padding: 6px 0;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: border-color .15s ease, color .15s ease;
-  }
-
-  .site-nav a:hover { border-color: var(--ink); }
-
-  .site-nav a.is-ext {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--halo);
-  }
-
-  .site-nav a.is-ext:hover { border-color: var(--halo); }
-
-  .site-nav svg { flex: none; }
-
-  /* ---------- specimen ---------- */
-
-  .hero {
-    padding-top: clamp(18px, 2.6vw, 34px);
-    padding-bottom: clamp(30px, 4vw, 52px);
-  }
-
-  .specimen { margin: 0; }
-
-  .plate {
-    position: relative;
-    container-type: inline-size;
-    aspect-ratio: 354 / 165;
-    background: var(--sheet);
-    border: 1px solid rgba(4, 32, 47, .1);
-    box-shadow: 0 26px 48px -36px rgba(4, 32, 47, .5);
-    overflow: hidden;
-  }
-
-  .plate__word {
+  .site-header::before {
+    content: "";
     position: absolute;
     inset: 0;
-    margin: 0;
-    padding: calc(4.2cqw + var(--fit-pt, 0cqw)) 0 0 5.1cqw;
-    font-family: var(--sans);
-    font-weight: 700;
-    font-size: clamp(54px, 12vw, 150px);
-    font-size: calc(31.9cqw * var(--fit, 1));
-    line-height: 1;
-    letter-spacing: -.025em;
-    color: var(--ink);
-    white-space: nowrap;
-    text-align: left;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.45);
+    backdrop-filter: blur(20px) saturate(1.45);
+    opacity: 0;
+    transition: opacity var(--dur-ui) var(--ease-out);
   }
 
-  .plate__caption {
+  .site-header::after {
+    content: "";
     position: absolute;
-    left: 5.1cqw;
-    top: 37cqw;
-    font-family: var(--light);
-    font-weight: 300;
-    font-size: clamp(15px, 2.6vw, 30px);
-    font-size: 7.9cqw;
-    line-height: 1;
-    letter-spacing: .004em;
-    color: #676a6d;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--hairline);
+    opacity: 0;
+    transition: opacity var(--dur-ui) var(--ease-out);
     pointer-events: none;
   }
 
-  .specimen__caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    margin-top: 12px;
-    font: 400 12px/1.5 var(--mono);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--muted);
+  .site-header[data-scrolled="true"]::before,
+  .site-header[data-scrolled="true"]::after { opacity: 1; }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .site-header::before { background: var(--bg); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
   }
 
-  .specimen__caption span:last-child {
-    letter-spacing: .02em;
-    text-transform: none;
-    color: var(--ink-soft);
-  }
-
-  /* ---------- bench ---------- */
-
-  .bench { margin-top: clamp(20px, 2.6vw, 34px); }
-
-  .bench__top {
+  .header__inner {
+    position: relative;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line-strong);
-    border-bottom: 1px solid var(--line);
+    gap: 1.5rem;
+    min-height: var(--header-h);
   }
 
-  .bench__top h2 { margin-right: auto; }
-
-  .linkbtn {
-    appearance: none;
-    border: 0;
-    background: none;
-    padding: 6px 0;
-    font: 500 13px/1.2 var(--sans);
-    color: var(--muted);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-    transition: color .15s ease;
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .625rem 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.015em;
+    text-decoration: none;
+    color: var(--ink);
+    white-space: nowrap;
   }
 
-  .linkbtn:hover { color: var(--ink); }
-
-  .presets {
+  .header__nav {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    margin-inline-start: auto;
+    font-size: var(--text-callout);
+    font-weight: 500;
   }
 
-  .chip {
-    appearance: none;
-    min-height: 32px;
-    padding: 7px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
+  .header__nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    padding: .625rem 0;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color var(--dur-hover) ease;
+  }
+
+  .header__nav a:hover { color: var(--accent-text); }
+  .header__nav a[aria-current="true"] { color: var(--accent-text); }
+  .header__nav a.is-ext { color: var(--accent-text); }
+
+  .menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
     background: transparent;
-    font: 500 13px/1 var(--sans);
     color: var(--ink);
     cursor: pointer;
-    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    transition: background-color var(--dur-hover) ease;
   }
+  .menu-btn:hover { background: var(--fill); }
 
-  .chip:hover { background: rgba(4, 32, 47, .07); }
-
-  .chip[aria-pressed="true"] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: #f4f1ec;
+  .sheet {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
   }
-
-  .btn {
-    appearance: none;
+  .sheet[open] { display: flex; flex-direction: column; }
+  .sheet::backdrop { background: rgb(0 0 0 / .4); }
+  .sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem var(--gutter);
+  }
+  .sheet__title { font-size: var(--text-headline); font-weight: 600; }
+  .sheet__body { display: flex; flex-direction: column; padding: .5rem var(--gutter) 2rem; }
+  .sheet__body a {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    text-decoration: none;
+  }
+  .sheet__body a.is-ext { display: inline-flex; align-items: center; gap: .5rem; color: var(--accent-text); border-bottom: 0; }
+  .icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 10px 18px;
-    border: 1px solid var(--ink);
-    border-radius: 2px;
-    background: var(--ink);
-    color: #f4f1ec;
-    font: 600 14px/1 var(--sans);
-    letter-spacing: .01em;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+    color: var(--ink);
     cursor: pointer;
-    transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  html.menu-open { overflow: hidden; }
+
+  /* ---------- hero ---------- */
+
+  .hero {
+    padding-top: clamp(3.25rem, 1.5rem + 4vw, 5rem);
+    padding-bottom: clamp(2rem, 1.2rem + 2.6vw, 3.5rem);
   }
 
-  .btn:hover { background: var(--halo); border-color: var(--halo); }
-  .btn:active { transform: translateY(1px); }
-
-  .status {
-    font-size: 13px;
-    color: var(--muted);
+  .hero h1 {
+    max-inline-size: 14ch;
+    font-size: var(--text-hero);
+    line-height: 1.02;
+    letter-spacing: -.035em;
   }
 
-  .status.is-ok { color: var(--halo); }
+  .hero__lead {
+    max-inline-size: 56ch;
+    margin-top: clamp(1rem, .6rem + 1vw, 1.5rem);
+    font-size: var(--text-lead);
+    line-height: 1.38;
+    letter-spacing: -.01em;
+    color: var(--ink-2);
+  }
 
-  .bench__fields {
+  /* ---------- workbench ---------- */
+
+  .workbench {
+    background: var(--surface);
+    border-radius: var(--radius-panel);
+    padding: var(--wb-pad, 1.75rem);
+  }
+
+  .toolbar {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px 40px;
-    padding: 16px 0 12px;
+    gap: .75rem 1rem;
+    padding: .25rem .125rem 1rem;
   }
 
-  .field { flex: 1 1 300px; max-width: 560px; }
+  .toolbar__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem .75rem;
+    margin-inline-start: auto;
+  }
+
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+    max-inline-size: 100%;
+  }
+  .segmented label { position: relative; display: block; }
+  .segmented input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+  .segmented span {
+    display: block;
+    padding: .625rem 1rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    font: 500 var(--text-callout) / 1 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+  }
+  .segmented input:checked + span {
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 0 0 .5px rgb(0 0 0 / .05);
+  }
+  .segmented input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .stage {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 354 / 165;
+    border-radius: var(--radius-card);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .stage__word {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .stage[data-effect="tilt"] .stage__word {
+    padding: calc(4.6cqw + var(--fit-pt, 0cqw)) 5.6cqw 0 5.6cqw;
+    font-size: calc(30.5cqw * var(--fit, 1));
+    text-align: left;
+  }
+
+  .stage[data-effect="sand"] .stage__word {
+    padding: 0 5.6cqw;
+    font-size: calc(22.6cqw * var(--fit, 1));
+    text-align: center;
+  }
+
+  .stage__caption {
+    position: absolute;
+    left: 5.6cqw;
+    bottom: 3.2cqw;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 7.9cqw;
+    line-height: 1;
+    letter-spacing: -.01em;
+    color: var(--ink-2);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .stage-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    padding: .875rem .25rem 1.125rem;
+    font-size: var(--text-caption);
+    line-height: 1.4;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage-meta__files { font-family: var(--font-mono); font-size: var(--text-fine); letter-spacing: 0; }
+
+  /* ---------- controls ---------- */
+
+  .controls { padding-inline: .125rem; }
+
+  .fields-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .field { min-inline-size: 0; }
 
   .field__label {
     display: block;
-    font: 500 13px/1.3 var(--sans);
-    color: var(--ink-soft);
-    margin-bottom: 2px;
+    margin-bottom: .375rem;
+    font-size: var(--text-callout);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
   }
 
   .field__input {
     display: block;
-    width: 100%;
+    inline-size: 100%;
+    max-inline-size: 30rem;
+    min-block-size: 48px;
     margin: 0;
-    padding: 4px 0 6px;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--line-strong);
-    border-radius: 0;
-    font: 700 clamp(22px, 2vw, 30px)/1.15 var(--sans);
-    letter-spacing: -.02em;
+    padding: .625rem .875rem;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-field);
+    background: var(--surface);
     color: var(--ink);
-    transition: border-color .15s ease;
+    font: 500 1.0625rem/1.3 var(--font-sans);
+    letter-spacing: -.01em;
+    transition: border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
   }
-
-  .field__input:hover { border-color: var(--ink); }
-
-  .field__input:focus-visible {
+  .field__input::placeholder { color: var(--ink-2); }
+  .field__input:focus {
     outline: none;
-    border-color: var(--halo);
-    box-shadow: 0 1px 0 0 var(--halo);
+    border-color: var(--focus);
+    box-shadow: 0 0 0 1px var(--focus);
+  }
+  html[data-input="keyboard"] .field__input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    box-shadow: none;
   }
 
-  .field__hint {
-    margin: 8px 0 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .field--color { display: flex; flex-direction: column; }
 
-  .halo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-top: 26px;
-  }
+  .color-row { display: flex; align-items: center; gap: .625rem; }
 
-  .halo label {
-    font: 500 14px/1.35 var(--sans);
-    cursor: pointer;
-  }
-
-  .halo__swatch {
+  .color-input {
     -webkit-appearance: none;
     appearance: none;
-    width: 38px;
-    height: 30px;
+    inline-size: 48px;
+    block-size: 48px;
     margin: 0;
-    padding: 0;
-    border: 1px solid var(--line-strong);
-    border-radius: 0;
-    background: none;
+    padding: 3px;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-field);
+    background: var(--surface);
     cursor: pointer;
   }
+  .color-input::-webkit-color-swatch-wrapper { padding: 0; }
+  .color-input::-webkit-color-swatch { border: 0; border-radius: 8px; }
+  .color-input::-moz-color-swatch { border: 0; border-radius: 8px; }
 
-  .halo__swatch::-webkit-color-swatch-wrapper { padding: 2px; }
-  .halo__swatch::-webkit-color-swatch { border: 0; border-radius: 0; }
-  .halo__swatch::-moz-color-swatch { border: 0; border-radius: 0; }
-
-  .halo output {
-    min-width: 62px;
-    font: 400 12px/1.35 var(--mono);
+  .color-hex {
+    font-size: var(--text-caption);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
     letter-spacing: .01em;
-    color: var(--muted);
   }
 
-  .controls {
+  .presets-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem 1rem;
+    padding: 1.25rem 0 .25rem;
+  }
+
+  .chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--fill);
+  }
+
+  .chip {
+    appearance: none;
+    min-block-size: 36px;
+    padding: .5rem .875rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink);
+    font: 500 var(--text-callout) / 1 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease;
+  }
+  .chip:hover { background: rgb(0 0 0 / .05); }
+  .chip[aria-pressed="true"] {
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 0 0 .5px rgb(0 0 0 / .05);
+  }
+
+  .presets-row__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .25rem .5rem;
+    margin-inline-start: auto;
+  }
+
+  .sliders {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: clamp(20px, 3.2vw, 48px);
-    border-top: 1px solid var(--line);
+    column-gap: clamp(1.25rem, 3vw, 2.75rem);
+    padding-top: .75rem;
+    border-top: 1px solid var(--hairline);
   }
 
-  .ctl { padding: 10px 0 4px; border-bottom: 1px solid var(--line); }
+  .slider { min-inline-size: 0; padding: .875rem 0 .25rem; }
 
-  .ctl__head {
+  .slider__head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: .75rem;
+    margin-bottom: .125rem;
   }
 
-  .ctl__head label {
-    font: 500 14px/1.35 var(--sans);
+  .slider label {
+    font-size: var(--text-callout);
+    font-weight: 500;
+    line-height: 1.35;
     color: var(--ink);
     cursor: pointer;
   }
 
-  .ctl__head output {
-    font: 400 12px/1.35 var(--mono);
-    letter-spacing: .01em;
-    color: var(--muted);
+  .slider output {
+    font-size: var(--text-caption);
+    line-height: 1.35;
+    color: var(--ink-2);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
     display: block;
-    width: 100%;
-    height: 30px;
+    inline-size: 100%;
+    block-size: 44px;
     margin: 0;
     padding: 0;
     background: transparent;
@@ -418,248 +602,314 @@
   }
 
   input[type="range"]::-webkit-slider-runnable-track {
-    height: 2px;
-    background: linear-gradient(to right, var(--ink) 0 var(--pct, 50%), var(--line-strong) var(--pct, 50%) 100%);
+    block-size: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) 0 var(--pct, 50%), var(--fill-2) var(--pct, 50%) 100%);
   }
 
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 16px;
-    height: 16px;
-    margin-top: -7px;
+    inline-size: 22px;
+    block-size: 22px;
+    margin-top: -9px;
     border-radius: 50%;
-    background: var(--ink);
-    border: 3px solid var(--sheet);
-    box-shadow: 0 0 0 1px var(--ink);
-    transition: background-color .15s ease, box-shadow .15s ease;
+    background: var(--surface);
+    border: 1px solid rgb(0 0 0 / .12);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .2), 0 0 0 .5px rgb(0 0 0 / .04);
+    transition: box-shadow var(--dur-hover) ease, transform var(--dur-hover) ease;
   }
-
-  input[type="range"]:hover::-webkit-slider-thumb,
-  input[type="range"]:active::-webkit-slider-thumb {
-    background: var(--halo);
-    box-shadow: 0 0 0 1px var(--halo);
-  }
+  input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 2px 6px rgb(0 0 0 / .25), 0 0 0 .5px rgb(0 0 0 / .08); }
+  input[type="range"]:active::-webkit-slider-thumb { transform: scale(.96); }
 
   input[type="range"]::-moz-range-track {
-    height: 2px;
-    background: var(--line-strong);
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--fill-2);
   }
-
   input[type="range"]::-moz-range-progress {
-    height: 2px;
-    background: var(--ink);
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--accent);
   }
-
   input[type="range"]::-moz-range-thumb {
-    width: 10px;
-    height: 10px;
+    inline-size: 20px;
+    block-size: 20px;
     border-radius: 50%;
-    background: var(--ink);
-    border: 3px solid var(--sheet);
-    box-shadow: 0 0 0 1px var(--ink);
+    background: var(--surface);
+    border: 1px solid rgb(0 0 0 / .12);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .2), 0 0 0 .5px rgb(0 0 0 / .04);
+  }
+  input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+  .noscript {
+    margin: 0;
+    padding: 1rem 0 0;
+    font-size: var(--text-callout);
+    color: var(--ink-2);
   }
 
-  input[type="range"]:hover::-moz-range-thumb {
-    background: var(--halo);
-    box-shadow: 0 0 0 1px var(--halo);
-  }
+  /* ---------- buttons ---------- */
 
-  input[type="range"]:focus-visible {
-    outline: 2px solid var(--halo);
-    outline-offset: 2px;
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    padding: .625rem 1.25rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    font: 500 var(--text-callout) / 1.25 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, transform 120ms ease;
   }
+  .btn:active { transform: scale(.985); }
+  .btn .icon { inline-size: 18px; block-size: 18px; flex: none; }
+
+  .btn--primary { background: var(--accent); color: var(--on-accent); }
+  .btn--primary:hover { background: var(--accent-hover); }
+  .btn--primary:active { background: var(--accent-pressed); }
+
+  .btn--secondary { background: var(--fill); color: var(--ink); }
+  .btn--secondary:hover { background: var(--fill-2); }
+
+  .btn--text {
+    min-block-size: 44px;
+    padding: .5rem .75rem;
+    background: transparent;
+    color: var(--accent-text);
+  }
+  .btn--text:hover { background: var(--fill); }
+
+  .btn .icon-check { display: none; }
+  .btn.is-done .icon-copy { display: none; }
+  .btn.is-done .icon-check { display: block; }
+
+  .status {
+    font-size: var(--text-caption);
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+  .status:not(:empty) { color: var(--accent-text); }
 
   /* ---------- connect ---------- */
 
   .connect {
     display: grid;
-    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
-    gap: clamp(24px, 4vw, 64px);
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: clamp(1.75rem, 4vw, 4.5rem);
     align-items: start;
-    padding-top: clamp(30px, 4vw, 52px);
-    padding-bottom: clamp(34px, 4vw, 56px);
-    border-top: 1px solid var(--line-strong);
+    padding-block: var(--section);
   }
 
-  .connect h2,
-  .params h2 {
-    margin: 10px 0 14px;
-    font: 700 clamp(26px, 2.7vw, 38px)/1.08 var(--sans);
-    letter-spacing: -.02em;
+  .connect h2, .params h2 {
+    font-size: var(--text-title);
+    line-height: 1.08;
+    letter-spacing: -.025em;
   }
 
-  .lead {
-    margin: 0;
-    max-width: 46ch;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--ink-soft);
+  .section-lead {
+    max-inline-size: 52ch;
+    margin-top: 1rem;
+    font-size: var(--text-body);
+    line-height: 1.55;
+    color: var(--ink-2);
   }
 
   .steps {
     list-style: none;
-    counter-reset: step;
-    margin: 22px 0 0;
+    margin: 1.75rem 0 0;
     padding: 0;
+    counter-reset: step;
   }
 
   .steps li {
     counter-increment: step;
     display: grid;
-    grid-template-columns: 42px minmax(0, 1fr);
-    gap: 10px;
-    padding: 13px 0;
-    border-top: 1px solid var(--line);
-    font-size: 15px;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: .5rem;
+    padding: .875rem 0;
+    border-top: 1px solid var(--hairline);
+    font-size: var(--text-body);
     line-height: 1.5;
-    color: var(--ink-soft);
-  }
-
-  .steps li::before {
-    content: "0" counter(step);
-    font: 300 25px/1.1 var(--sans);
-    letter-spacing: .01em;
-    color: var(--muted);
-  }
-
-  .steps strong { font-weight: 600; color: var(--ink); }
-
-  .steps code,
-  .note code,
-  .params__foot code {
-    padding: 1px 4px;
-    background: rgba(4, 32, 47, .07);
     color: var(--ink);
   }
 
-  .note {
-    margin: 18px 0 0;
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--muted);
-    max-width: 52ch;
+  .steps li::before {
+    content: counter(step);
+    font-weight: 600;
+    font-size: var(--text-callout);
+    line-height: 1.6;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
   }
 
-  .note code,
-  .params__foot code {
-    font-size: 13px;
+  .inline-code {
+    padding: .125rem .375rem;
+    border-radius: 6px;
+    background: var(--fill);
+    font-family: var(--font-mono);
+    font-size: .86em;
+    letter-spacing: 0;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .note {
+    margin-top: 1.25rem;
+    font-size: var(--text-callout);
+    line-height: 1.55;
+    color: var(--ink-2);
+    max-inline-size: 54ch;
   }
 
   .code {
+    min-inline-size: 0;
     background: var(--code-bg);
     color: var(--code-fg);
-    border-radius: 3px;
-    box-shadow: 0 26px 46px -34px rgba(4, 32, 47, .6);
+    border-radius: var(--radius-card);
     overflow: hidden;
-    min-width: 0;
   }
 
   .code__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 10px 14px 10px 18px;
-    border-bottom: 1px solid rgba(255, 255, 255, .13);
-    font: 400 12px/1 var(--mono);
-    letter-spacing: .13em;
+    gap: 1rem;
+    padding: .75rem .875rem .75rem 1.25rem;
+    border-bottom: 1px solid rgb(255 255 255 / .1);
+  }
+
+  .code__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-fine);
+    letter-spacing: .08em;
     text-transform: uppercase;
-    color: #9db6bd;
+    color: #a1a1a6;
   }
 
   .code__btn {
     appearance: none;
-    min-height: 30px;
-    padding: 6px 11px;
-    border: 1px solid rgba(255, 255, 255, .28);
-    border-radius: 2px;
-    background: transparent;
-    font: 500 12px/1 var(--mono);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: #e6eef0;
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-block-size: 36px;
+    padding: .4375rem .875rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / .1);
+    color: var(--code-fg);
+    font: 500 var(--text-caption) / 1 var(--font-sans);
     cursor: pointer;
-    transition: background-color .15s ease, border-color .15s ease;
+    transition: background-color var(--dur-hover) ease;
   }
-
-  .code__btn:hover { background: rgba(255, 255, 255, .09); }
-  .code__btn:focus-visible { outline-color: #8fd5e2; }
-  .code__btn.is-done { border-color: #8fd5e2; color: #8fd5e2; }
+  .code__btn:hover { background: rgb(255 255 255 / .16); }
+  .code__btn .icon { inline-size: 16px; block-size: 16px; flex: none; }
+  .code__btn .icon-check { display: none; }
+  .code__btn.is-done .icon-copy { display: none; }
+  .code__btn.is-done .icon-check { display: block; }
+  .code__btn:focus-visible { outline-color: #7dd3c8; }
 
   .code pre {
     margin: 0;
-    padding: 16px 18px 18px;
+    padding: .75rem 1.25rem 1.5rem;
     overflow-x: auto;
-    font: 400 14px/1.6 var(--mono);
+    font: 400 .875rem/1.62 var(--font-mono);
     tab-size: 2;
+    scrollbar-color: rgb(255 255 255 / .28) transparent;
   }
-
-  .code pre:focus-visible { outline-color: #8fd5e2; outline-offset: -2px; }
+  .code pre:focus-visible { outline-color: #7dd3c8; outline-offset: -3px; }
   .code code { font-size: inherit; }
 
-  .code .c { color: #6f8d95; }
-  .code .k { color: #8fd2e0; }
-  .code .a { color: #f0d9a8; }
-  .code .s { color: #f3e7c6; }
+  .code .t { color: #7dd3c8; }
+  .code .a { color: #d7dbde; }
+  .code .s { color: #f1c27d; }
+  .code .c { color: #98989d; }
 
   /* ---------- params ---------- */
 
-  .params { padding-bottom: clamp(36px, 4vw, 60px); }
+  .params { padding-bottom: var(--section); }
 
-  .params h2 { margin-bottom: 18px; }
+  .params__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.75rem, 3.5vw, 3.5rem);
+    margin-top: 1.75rem;
+    align-items: start;
+  }
 
-  .params__scroll { overflow-x: auto; }
+  .params__block { min-inline-size: 0; }
+
+  .params__block h3 {
+    font-size: var(--text-headline);
+    line-height: 1.2;
+    letter-spacing: -.015em;
+  }
+
+  .params__files {
+    margin-top: .25rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-fine);
+    color: var(--ink-2);
+  }
 
   .params table {
-    width: 100%;
+    inline-size: 100%;
+    margin-top: 1rem;
     border-collapse: collapse;
-    font-size: 14px;
-    line-height: 1.45;
   }
 
   .params th {
-    padding: 9px 16px 9px 0;
-    border-bottom: 1px solid var(--line-strong);
-    font: 700 12px/1.2 var(--mono);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--muted);
+    padding: .625rem .75rem .625rem 0;
+    border-bottom: 1px solid var(--hairline);
+    font-size: var(--text-caption);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink-2);
     text-align: left;
     white-space: nowrap;
   }
 
+  .params th:last-child { padding-right: 0; text-align: right; }
+
   .params td {
-    padding: 11px 16px 11px 0;
-    border-bottom: 1px solid var(--line);
+    padding: .6875rem .75rem .6875rem 0;
+    border-bottom: 1px solid var(--hairline);
     vertical-align: top;
-    color: var(--ink-soft);
+    font-size: var(--text-callout);
+    line-height: 1.45;
+    color: var(--ink);
   }
 
   .params td:first-child {
-    font: 400 13px/1.5 var(--mono);
-    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-fine);
+    line-height: 1.75;
     white-space: nowrap;
-  }
-
-  .params td:last-child,
-  .params th:last-child {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
+    color: var(--ink);
   }
 
   .params td:last-child {
-    font: 400 13px/1.5 var(--mono);
+    padding-right: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-fine);
+    line-height: 1.75;
     font-variant-numeric: tabular-nums;
-    color: var(--muted);
+    text-align: right;
     white-space: nowrap;
+    color: var(--ink-2);
   }
 
-  .params__foot {
-    margin: 16px 0 0;
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--muted);
+  .params__note {
+    margin-top: 1.5rem;
+    font-size: var(--text-callout);
+    line-height: 1.6;
+    color: var(--ink-2);
+    max-inline-size: 78ch;
   }
 
   /* ---------- footer ---------- */
@@ -669,58 +919,68 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px 24px;
-    padding-top: 18px;
-    padding-bottom: 30px;
-    border-top: 1px solid var(--line-strong);
-    font-size: 13px;
-    color: var(--muted);
+    gap: .75rem 2rem;
+    padding-block: 1.5rem 2.25rem;
+    border-top: 1px solid var(--hairline);
+    font-size: .875rem;
+    line-height: 1.5;
+    color: var(--ink-2);
   }
 
   .site-footer nav {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px 20px;
+    gap: .25rem 1.25rem;
   }
 
   .site-footer a {
-    padding: 4px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    min-block-size: 24px;
+    padding: .25rem 0;
+    color: var(--ink);
     text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: border-color .15s ease, color .15s ease;
+    transition: color var(--dur-hover) ease;
   }
-
-  .site-footer a:hover { color: var(--ink); border-color: var(--ink); }
+  .site-footer a:hover { color: var(--accent-text); }
 
   /* ---------- responsive ---------- */
 
-  @media (max-width: 1000px) {
-    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 60rem) {
     .connect { grid-template-columns: minmax(0, 1fr); }
+    .params__grid { grid-template-columns: minmax(0, 1fr); }
+    .sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  @media (max-width: 640px) {
-    .site-header__meta { display: none; }
-    .site-nav { gap: 16px; font-size: 13px; }
-    .site-nav a:not(.is-ext) { display: none; }
-    .plate__word { padding-top: calc(4.6cqw + var(--fit-pt, 0cqw)); }
-    .bench__top h2 { flex: 1 1 100%; }
-    .presets { flex: 1 1 100%; }
-    .halo { padding-top: 4px; }
-    .controls { grid-template-columns: minmax(0, 1fr); }
-    .btn { flex: 1 1 auto; }
-    .status { width: 100%; }
-    .code pre { padding: 14px 12px 16px; font-size: 14px; line-height: 1.6; }
-    .params__scroll { overflow-x: visible; }
+  @media (max-width: 44rem) {
+    :root { --wb-pad: 1rem; }
+    .stage { border-radius: 12px; }
+    .menu-ready .header__nav { display: none; }
+    .menu-ready .menu-btn:not([hidden]) { display: inline-flex; }
+    .fields-row { grid-template-columns: minmax(0, 1fr); }
+    .field--color { flex-direction: row; align-items: center; gap: .75rem; }
+    .field--color .field__label { margin-bottom: 0; }
+    .field__input { max-inline-size: none; }
+    .toolbar__actions { margin-inline-start: 0; }
+    .toolbar__actions .btn { flex: 1 1 auto; }
+    .status { flex-basis: 100%; }
+  }
+
+  @media (max-width: 40rem) {
+    .sliders { grid-template-columns: minmax(0, 1fr); }
+    .presets-row__actions { margin-inline-start: 0; }
+    .code pre { padding: .625rem .875rem 1.25rem; font-size: .875rem; }
+
     .params table, .params tbody, .params td { display: block; }
     .params thead { display: none; }
     .params tr {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 2px 12px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--line);
+      gap: .125rem .75rem;
+      padding: .6875rem 0;
+      border-bottom: 1px solid var(--hairline);
     }
     .params td { padding: 0; border: 0; }
     .params td:first-child { grid-column: 1; grid-row: 1; white-space: normal; }
@@ -728,148 +988,149 @@
     .params td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   }
 
+  @media (max-width: 22rem) {
+    .segmented span { padding: .625rem .75rem; }
+    .chip { padding: .5rem .75rem; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .001ms !important; }
   }
 </style>
 </head>
 <body id="top">
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+<div id="top-sentinel" class="sentinel" aria-hidden="true"></div>
 
-<header class="site-header wrap">
-  <a class="brand" href="#top">Tilt-Shift Text <sup>01</sup></a>
-  <span class="site-header__meta">HTML · CSS · JS — без зависимостей</span>
-  <nav class="site-nav" aria-label="Разделы страницы">
-    <a href="#connect">Подключение</a>
-    <a href="#params">Параметры</a>
-    <a class="is-ext" href="https://github.com/cadmium228/tilt-shift-text">GitHub
-      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
-    </a>
-  </nav>
+<header class="site-header">
+  <div class="container header__inner">
+    <a class="wordmark" href="#top">Text Effects</a>
+    <nav class="header__nav" aria-label="Основная навигация">
+      <a href="#effects">Эффекты</a>
+      <a href="#connect">Подключение</a>
+      <a href="#params">Параметры</a>
+      <a class="is-ext" href="https://github.com/cadmium228/tilt-shift-text">GitHub
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+      </a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" type="button" hidden aria-haspopup="dialog" aria-controls="menu" aria-label="Открыть меню">
+      <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button>
+  </div>
 </header>
 
-<main>
-  <section class="hero wrap" aria-label="Образец и настройки эффекта">
-    <figure class="specimen">
-      <div class="plate">
-        <h1 class="plate__word"
-            id="specimen"
-            data-tst
-            data-tst-angle="15.5"
-            data-tst-focus="57"
-            data-tst-width="0.10"
-            data-tst-falloff="0.50"
-            data-tst-blur="0.062"
-            data-tst-stretch="1.25"
-            data-tst-curve="1.1"
-            data-tst-layers="12"
-            data-tst-halo="#0e5c6d">reality</h1>
-        <div class="plate__caption">Tilt shift</div>
-      </div>
-      <figcaption class="specimen__caption">
-        <span>Рис. 01 — наклонная плоскость фокуса</span>
-        <span id="plateReadout">reality · 15.5° · 0.062 em</span>
-      </figcaption>
-    </figure>
+<dialog class="sheet" id="menu" aria-label="Меню">
+  <div class="sheet__head">
+    <span class="sheet__title">Text Effects</span>
+    <button class="icon-btn" type="button" data-close aria-label="Закрыть меню">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <nav class="sheet__body" aria-label="Мобильная навигация">
+    <a href="#effects" data-close>Эффекты</a>
+    <a href="#connect" data-close>Подключение</a>
+    <a href="#params" data-close>Параметры</a>
+    <a class="is-ext" href="https://github.com/cadmium228/tilt-shift-text">GitHub
+      <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+    </a>
+  </nav>
+</dialog>
 
-    <aside class="bench" aria-label="Пульт настроек">
-      <div class="bench__top">
-        <h2 class="eyebrow">Пульт</h2>
-        <div class="presets" role="group" aria-label="Пресеты">
-          <button type="button" class="chip" data-preset="ref" aria-pressed="true">Референс</button>
-          <button type="button" class="chip" data-preset="soft" aria-pressed="false">Мягкий</button>
-          <button type="button" class="chip" data-preset="film" aria-pressed="false">Плёнка</button>
-        </div>
-        <button type="button" class="linkbtn" id="resetBtn">Сбросить</button>
-        <button type="button" class="btn" id="copyTop">Скопировать код</button>
+<main id="main">
+
+  <section class="hero container" aria-labelledby="heroTitle">
+    <h1 id="heroTitle">Фокус и песок для HTML-текста</h1>
+    <p class="hero__lead">Два эффекта на чистом CSS и Canvas. Tilt shift оставляет часть заголовка резкой, а края уводит в цветной ореол; песок рассыпает буквы в зерно. Без библиотек — текст остаётся настоящим HTML.</p>
+  </section>
+
+  <section class="workbench container" id="effects" aria-label="Песочница эффектов">
+    <div class="toolbar">
+      <fieldset class="segmented" id="effectSwitch">
+        <legend class="sr-only">Эффект</legend>
+        <label><input type="radio" name="effect" value="tilt" checked><span>Tilt shift</span></label>
+        <label><input type="radio" name="effect" value="sand"><span>Песок</span></label>
+      </fieldset>
+      <div class="toolbar__actions">
         <span class="status" id="copyStatus" role="status" aria-live="polite"></span>
+        <button type="button" class="btn btn--primary" id="copyTop">
+          <svg class="icon icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg class="icon icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span id="copyTopLabel">Скопировать код</span>
+        </button>
       </div>
+    </div>
 
-      <div class="bench__fields">
+    <div class="stage" id="stage" data-effect="tilt">
+      <div class="stage__word" id="specimen">reality</div>
+      <p class="stage__caption" id="stageCaption">Tilt shift</p>
+    </div>
+
+    <div class="stage-meta">
+      <span id="readout">reality — наклон 15.5°, размытие 0.062 em, 12 слоёв</span>
+      <span class="stage-meta__files" id="metaFiles">tilt-shift-text.css + .js</span>
+    </div>
+
+    <div class="controls">
+      <div class="fields-row">
         <div class="field">
           <label class="field__label" for="textInput">Текст</label>
           <input class="field__input" id="textInput" name="text" type="text" value="reality"
-                 maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"
-                 aria-describedby="textHint">
-          <p class="field__hint" id="textHint">До 16 символов — кегль подгонится под ширину листа.</p>
+                 maxlength="18" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
-        <div class="halo">
-          <label for="haloColor">Цвет ореола</label>
-          <input class="halo__swatch" type="color" id="haloColor" value="#0e5c6d">
-          <output for="haloColor" id="haloHex">#0E5C6D</output>
+        <div class="field field--color">
+          <label class="field__label" id="colorLabel" for="colorInput">Цвет ореола</label>
+          <div class="color-row">
+            <input class="color-input" type="color" id="colorInput" value="#0e5c6d">
+            <output class="color-hex" id="colorHex" for="colorInput">#0E5C6D</output>
+          </div>
         </div>
       </div>
 
-      <div class="controls" role="group" aria-label="Параметры размытия">
-        <div class="ctl">
-          <div class="ctl__head">
-            <label for="r-angle">Наклон плоскости</label>
-            <output for="r-angle" id="o-angle">15.5°</output>
-          </div>
-          <input type="range" id="r-angle" min="0" max="35" step="0.5" value="15.5" data-param="angle">
-        </div>
-        <div class="ctl">
-          <div class="ctl__head">
-            <label for="r-focus">Положение фокуса</label>
-            <output for="r-focus" id="o-focus">57%</output>
-          </div>
-          <input type="range" id="r-focus" min="20" max="80" step="1" value="57" data-param="focus">
-        </div>
-        <div class="ctl">
-          <div class="ctl__head">
-            <label for="r-width">Ширина резкой зоны</label>
-            <output for="r-width" id="o-width">0.100 em</output>
-          </div>
-          <input type="range" id="r-width" min="0" max="0.2" step="0.005" value="0.10" data-param="width">
-        </div>
-        <div class="ctl">
-          <div class="ctl__head">
-            <label for="r-falloff">Длина перехода</label>
-            <output for="r-falloff" id="o-falloff">0.50 em</output>
-          </div>
-          <input type="range" id="r-falloff" min="0.3" max="1.3" step="0.02" value="0.50" data-param="falloff">
-        </div>
-        <div class="ctl">
-          <div class="ctl__head">
-            <label for="r-blur">Сила размытия</label>
-            <output for="r-blur" id="o-blur">0.062 em</output>
-          </div>
-          <input type="range" id="r-blur" min="0.02" max="0.14" step="0.002" value="0.062" data-param="blur">
-        </div>
-        <div class="ctl">
-          <div class="ctl__head">
-            <label for="r-stretch">Растяжение ореола</label>
-            <output for="r-stretch" id="o-stretch">1.25×</output>
-          </div>
-          <input type="range" id="r-stretch" min="1" max="2" step="0.05" value="1.25" data-param="stretch">
+      <noscript>
+        <p class="noscript">Пульт и живой предпросмотр работают на JavaScript. Ниже — описание и код обоих эффектов.</p>
+      </noscript>
+
+      <div class="presets-row" id="presetsRow" hidden>
+        <div class="chips" id="presets" role="group" aria-label="Пресеты"></div>
+        <div class="presets-row__actions">
+          <button type="button" class="btn btn--secondary" id="shakeBtn" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+            <span>Пересыпать</span>
+          </button>
+          <button type="button" class="btn btn--text" id="resetBtn">Сбросить</button>
         </div>
       </div>
-    </aside>
+
+      <div class="sliders" id="sliders" role="group" aria-label="Параметры эффекта"></div>
+    </div>
   </section>
 
-  <section class="connect wrap" id="connect" aria-labelledby="connectTitle">
+  <section class="connect container" id="connect" aria-labelledby="connectTitle">
     <div>
-      <p class="eyebrow">Подключение</p>
-      <h2 id="connectTitle">Два файла и один атрибут</h2>
-      <p class="lead">Эффект собирается из двенадцати слоёв с <code>filter: blur()</code> и градиентными масками. Без canvas и библиотек: текст остаётся обычным HTML — его можно выделить, а скринридер прочитает заголовок.</p>
+      <h2 id="connectTitle">Два файла на эффект</h2>
+      <p class="section-lead">Каждый эффект — отдельная пара файлов: стили и скрипт. Подключите нужную пару и добавьте атрибут элементу с текстом, остальное настраивается атрибутами.</p>
       <ol class="steps">
-        <li><div><strong>Положите рядом со страницей</strong> <code>tilt-shift-text.css</code> и <code>tilt-shift-text.js</code>.</div></li>
-        <li><div><strong>Подключите оба файла</strong> и добавьте элементу с текстом атрибут <code>data-tst</code>.</div></li>
-        <li><div><strong>Настройте атрибутами</strong> — в сниппете справа уже стоят значения с пульта.</div></li>
+        <li><span>Скопируйте файлы эффекта рядом со страницей: <code class="inline-code">tilt-shift-text.css</code> и <code class="inline-code">.js</code> или <code class="inline-code">sand-text.css</code> и <code class="inline-code">.js</code>.</span></li>
+        <li><span>Подключите стили и скрипт, затем добавьте элементу <code class="inline-code">data-tst</code> или <code class="inline-code">data-sand</code>.</span></li>
+        <li><span>Настройте атрибутами: в сниппете справа уже стоят значения с пульта.</span></li>
       </ol>
-      <p class="note">Шрифт, размер и <code>color</code> элемента задаёте сами: <code>color</code> становится цветом чернил, остальные параметры считаются от <code>font-size</code>.</p>
+      <p class="note">Шрифт, размер и <code class="inline-code">color</code> элемента задаёте сами. У tilt shift <code class="inline-code">color</code> становится цветом чернил, у песка — цветом зёрен. Слои и canvas помечены <code class="inline-code">aria-hidden</code>, поэтому скринридер читает заголовок один раз.</p>
     </div>
 
     <div class="code">
       <div class="code__head">
-        <span>HTML</span>
-        <button type="button" class="code__btn" id="copyCode">Скопировать</button>
+        <span class="code__label">HTML · <span id="codeEffect">tilt shift</span></span>
+        <button type="button" class="code__btn" id="copyCode">
+          <svg class="icon icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg class="icon icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <span id="copyCodeLabel">Скопировать</span>
+        </button>
       </div>
-      <pre tabindex="0" aria-label="Пример разметки"><code id="snippetCode"><span class="k">&lt;link</span> <span class="a">rel</span>=<span class="s">"stylesheet"</span> <span class="a">href</span>=<span class="s">"tilt-shift-text.css"</span><span class="k">&gt;</span>
-<span class="k">&lt;script</span> <span class="a">src</span>=<span class="s">"tilt-shift-text.js"</span> <span class="a">defer</span><span class="k">&gt;&lt;/script&gt;</span>
+      <pre tabindex="0" aria-label="Пример разметки"><code id="snippetCode"><span class="t">&lt;link</span> <span class="a">rel</span>=<span class="s">"stylesheet"</span> <span class="a">href</span>=<span class="s">"tilt-shift-text.css"</span><span class="t">&gt;</span>
+<span class="t">&lt;script</span> <span class="a">src</span>=<span class="s">"tilt-shift-text.js"</span> <span class="a">defer</span><span class="t">&gt;&lt;/script&gt;</span>
 
-<span class="c">&lt;!-- шрифт, размер и color — ваши: color задаёт чернила --&gt;</span>
-<span class="k">&lt;h1</span> <span class="a">class</span>=<span class="s">"title"</span>
+<span class="c">&lt;!-- шрифт, размер и color — ваши: color задаёт цвет чернил --&gt;</span>
+<span class="t">&lt;h1</span> <span class="a">class</span>=<span class="s">"title"</span>
     <span class="a">data-tst</span>
     <span class="a">data-tst-angle</span>=<span class="s">"15.5"</span>
     <span class="a">data-tst-focus</span>=<span class="s">"57"</span>
@@ -879,88 +1140,69 @@
     <span class="a">data-tst-stretch</span>=<span class="s">"1.25"</span>
     <span class="a">data-tst-curve</span>=<span class="s">"1.1"</span>
     <span class="a">data-tst-layers</span>=<span class="s">"12"</span>
-    <span class="a">data-tst-halo</span>=<span class="s">"#0e5c6d"</span><span class="k">&gt;</span>reality<span class="k">&lt;/h1&gt;</span></code></pre>
+    <span class="a">data-tst-halo</span>=<span class="s">"#0e5c6d"</span><span class="t">&gt;</span>reality<span class="t">&lt;/h1&gt;</span></code></pre>
     </div>
   </section>
 
-  <section class="params wrap" id="params" aria-labelledby="paramsTitle">
-    <p class="eyebrow">Справочник</p>
+  <section class="params container" id="params" aria-labelledby="paramsTitle">
     <h2 id="paramsTitle">Параметры</h2>
-    <div class="params__scroll">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Атрибут</th>
-            <th scope="col">Что делает</th>
-            <th scope="col">По умолчанию</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>data-tst</td>
-            <td>Включает эффект на элементе с текстом.</td>
-            <td>—</td>
-          </tr>
-          <tr>
-            <td>data-tst-angle</td>
-            <td>Наклон резкой полосы в градусах: положительный — вниз вправо.</td>
-            <td>15</td>
-          </tr>
-          <tr>
-            <td>data-tst-focus</td>
-            <td>Где полоса стоит по оси размытия: 50% — центр элемента.</td>
-            <td>56</td>
-          </tr>
-          <tr>
-            <td>data-tst-width</td>
-            <td>Полуширина резкой зоны в em.</td>
-            <td>0.1</td>
-          </tr>
-          <tr>
-            <td>data-tst-falloff</td>
-            <td>Расстояние от края резкой зоны до полного размытия, em.</td>
-            <td>0.5</td>
-          </tr>
-          <tr>
-            <td>data-tst-blur</td>
-            <td>Максимальный радиус размытия в em (поперёк полосы).</td>
-            <td>0.062</td>
-          </tr>
-          <tr>
-            <td>data-tst-stretch</td>
-            <td>Растяжение размытия вдоль оси: 1 — круглое, больше — смазанное.</td>
-            <td>1.25</td>
-          </tr>
-          <tr>
-            <td>data-tst-curve</td>
-            <td>Кривая нарастания размытия: 1 — линейная, больше — мягкий старт.</td>
-            <td>1.1</td>
-          </tr>
-          <tr>
-            <td>data-tst-layers</td>
-            <td>Количество слоёв размытия: больше — плавнее, дороже.</td>
-            <td>12</td>
-          </tr>
-          <tr>
-            <td>data-tst-halo</td>
-            <td>Цвет, в который уходит размытие. Без него — цвет чернил.</td>
-            <td>—</td>
-          </tr>
-          <tr>
-            <td>data-tst-ink</td>
-            <td>Цвет резкого текста. Без него берётся <code>color</code> элемента.</td>
-            <td>—</td>
-          </tr>
-        </tbody>
-      </table>
+    <p class="section-lead">Значения по умолчанию совпадают с пресетом «Референс». Все размеры заданы в em от <code class="inline-code">font-size</code> элемента и масштабируются вместе с заголовком.</p>
+
+    <div class="params__grid">
+      <div class="params__block">
+        <h3>Tilt shift</h3>
+        <p class="params__files">tilt-shift-text.css + tilt-shift-text.js</p>
+        <table>
+          <thead>
+            <tr><th scope="col">Атрибут</th><th scope="col">Что делает</th><th scope="col">По умолчанию</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>data-tst</td><td>Включает эффект на элементе с текстом.</td><td>—</td></tr>
+            <tr><td>data-tst-angle</td><td>Наклон резкой полосы в градусах: положительный — вниз вправо.</td><td>15</td></tr>
+            <tr><td>data-tst-focus</td><td>Где полоса стоит по оси размытия: 50% — центр элемента.</td><td>56</td></tr>
+            <tr><td>data-tst-width</td><td>Полуширина резкой зоны.</td><td>0.1</td></tr>
+            <tr><td>data-tst-falloff</td><td>Расстояние от края резкой зоны до полного размытия.</td><td>0.5</td></tr>
+            <tr><td>data-tst-blur</td><td>Максимальный радиус размытия поперёк полосы.</td><td>0.062</td></tr>
+            <tr><td>data-tst-stretch</td><td>Растяжение размытия вдоль оси: 1 — круглое, больше — смазанное.</td><td>1.25</td></tr>
+            <tr><td>data-tst-curve</td><td>Кривая нарастания размытия: 1 — линейная, больше — мягкий старт.</td><td>1.1</td></tr>
+            <tr><td>data-tst-layers</td><td>Число слоёв размытия: больше — плавнее и дороже.</td><td>12</td></tr>
+            <tr><td>data-tst-halo</td><td>Цвет, в который уходит размытие. Без него — цвет чернил.</td><td>—</td></tr>
+            <tr><td>data-tst-ink</td><td>Цвет резкого текста. Без него берётся color элемента.</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="params__block">
+        <h3>Песок</h3>
+        <p class="params__files">sand-text.css + sand-text.js</p>
+        <table>
+          <thead>
+            <tr><th scope="col">Атрибут</th><th scope="col">Что делает</th><th scope="col">По умолчанию</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>data-sand</td><td>Включает эффект и рисует текст на canvas.</td><td>—</td></tr>
+            <tr><td>data-sand-density</td><td>Плотность ядра букв: меньше — сильнее растворяются.</td><td>0.84</td></tr>
+            <tr><td>data-sand-grain</td><td>Размер зерна в CSS-пикселях.</td><td>1.3</td></tr>
+            <tr><td>data-sand-scatter</td><td>Радиус облака пыли вокруг букв.</td><td>0.125</td></tr>
+            <tr><td>data-sand-dust</td><td>Количество пыли в облаке.</td><td>0.62</td></tr>
+            <tr><td>data-sand-drift</td><td>Насколько облако пыли сносит по ветру.</td><td>0.055</td></tr>
+            <tr><td>data-sand-wind</td><td>Направление ветра в градусах: 0 — вправо, 90 — вниз.</td><td>22</td></tr>
+            <tr><td>data-sand-clump</td><td>Крупные сгустки и проплешины в зерне.</td><td>0.58</td></tr>
+            <tr><td>data-sand-seed</td><td>Зерно случайности: одинаковый сид даёт одинаковый рисунок.</td><td>7</td></tr>
+            <tr><td>data-sand-ink</td><td>Цвет зерна. Без него берётся color элемента.</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-    <p class="params__foot">Из JavaScript: <code>TiltShiftText.get(el).update({ blur: 0.08 })</code>, перечитать текст после правки DOM — <code>.refresh()</code>, создать вручную — <code>TiltShiftText.create(el, { angle: 20 })</code>.</p>
+
+    <p class="params__note">Из JavaScript: <code class="inline-code">TiltShiftText.get(el).update({ blur: 0.08 })</code> и <code class="inline-code">SandText.get(el).update({ dust: 0.8 })</code>; пересчитать после правки DOM — <code class="inline-code">.refresh()</code>; пересыпать зерно — <code class="inline-code">SandText.get(el).shake()</code>; создать вручную — <code class="inline-code">TiltShiftText.create(el, { angle: 20 })</code> или <code class="inline-code">SandText.create(el, { grain: 1.6 })</code>.</p>
   </section>
 </main>
 
-<footer class="site-footer wrap">
-  <span>tilt-shift-text · v1.0.0 · MIT</span>
+<footer class="site-footer container">
+  <span>Text Effects · MIT. Демо: всё считается в браузере, данные никуда не отправляются.</span>
   <nav aria-label="Ссылки">
+    <a href="#effects">Эффекты</a>
     <a href="#connect">Подключение</a>
     <a href="#params">Параметры</a>
     <a href="https://github.com/cadmium228/tilt-shift-text">GitHub</a>
@@ -970,330 +1212,604 @@
 </footer>
 
 <script src="tilt-shift-text.js"></script>
+<script src="sand-text.js"></script>
 <script>
 (function () {
   'use strict';
 
-  var PARAMS = [
-    { key: 'angle',   id: 'angle',   fmt: function (v) { return v.toFixed(1) + '°'; } },
-    { key: 'focus',   id: 'focus',   fmt: function (v) { return Math.round(v) + '%'; } },
-    { key: 'width',   id: 'width',   fmt: function (v) { return v.toFixed(3) + ' em'; } },
-    { key: 'falloff', id: 'falloff', fmt: function (v) { return v.toFixed(2) + ' em'; } },
-    { key: 'blur',    id: 'blur',    fmt: function (v) { return v.toFixed(3) + ' em'; } },
-    { key: 'stretch', id: 'stretch', fmt: function (v) { return v.toFixed(2) + '×'; } }
-  ];
+  var root = document.documentElement;
 
-  var PRESETS = {
-    ref:  { angle: 15.5, focus: 57, width: 0.10,  falloff: 0.50, blur: 0.062, stretch: 1.25, halo: '#0E5C6D' },
-    soft: { angle: 11,   focus: 51, width: 0.14,  falloff: 0.70, blur: 0.042, stretch: 1.35, halo: '#0E5C6D' },
-    film: { angle: 22,   focus: 58, width: 0.07,  falloff: 0.46, blur: 0.078, stretch: 1.45, halo: '#0E5C6D' }
+  /* ---------- input modality (pointer vs keyboard focus) ---------- */
+  root.dataset.input = 'pointer';
+  window.addEventListener('pointerdown', function () { root.dataset.input = 'pointer'; }, true);
+  window.addEventListener('keydown', function (e) { if (e.key === 'Tab') root.dataset.input = 'keyboard'; }, true);
+
+  /* ---------- header edge on scroll ---------- */
+  var header = document.querySelector('.site-header');
+  var sentinel = document.getElementById('top-sentinel');
+  if (header && sentinel && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      header.dataset.scrolled = String(!entries[0].isIntersecting);
+    }).observe(sentinel);
+  } else if (header) {
+    var onScroll = function () { header.dataset.scrolled = String(window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* ---------- current section in the header nav ---------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.header__nav a[href^="#"]'));
+  var spySections = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  if (navLinks.length && 'IntersectionObserver' in window) {
+    var spyRaf = 0;
+    var updateSpy = function () {
+      spyRaf = 0;
+      var line = (header ? header.offsetHeight : 56) + 96;
+      var active = null;
+      spySections.forEach(function (sec, i) {
+        if (sec && sec.getBoundingClientRect().top <= line) active = i;
+      });
+      navLinks.forEach(function (a, i) {
+        if (i === active) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    window.addEventListener('scroll', function () {
+      if (!spyRaf) spyRaf = requestAnimationFrame(updateSpy);
+    }, { passive: true });
+    updateSpy();
+  }
+
+  /* ---------- mobile navigation sheet ---------- */
+  var sheet = document.getElementById('menu');
+  var menuBtn = document.getElementById('menuBtn');
+  if (sheet && menuBtn && typeof sheet.showModal === 'function') {
+    menuBtn.addEventListener('click', function () {
+      sheet.showModal();
+      root.classList.add('menu-open');
+    });
+    sheet.querySelectorAll('[data-close], a[href^="#"]').forEach(function (target) {
+      target.addEventListener('click', function () { sheet.close(); });
+    });
+    var syncScrollLock = function () { root.classList.toggle('menu-open', sheet.open); };
+    sheet.addEventListener('close', syncScrollLock);
+    sheet.addEventListener('toggle', syncScrollLock);
+    menuBtn.hidden = false;
+    root.classList.add('menu-ready');
+  }
+
+  /* ---------- effects playground ---------- */
+  var workbench = document.getElementById('effects');
+  if (!workbench) return;
+
+  var stage = document.getElementById('stage');
+  var word = document.getElementById('specimen');
+  var caption = document.getElementById('stageCaption');
+  var readoutEl = document.getElementById('readout');
+  var filesEl = document.getElementById('metaFiles');
+  var textInput = document.getElementById('textInput');
+  var colorLabel = document.getElementById('colorLabel');
+  var colorInput = document.getElementById('colorInput');
+  var colorHex = document.getElementById('colorHex');
+  var presetsRow = document.getElementById('presetsRow');
+  var presetsEl = document.getElementById('presets');
+  var slidersEl = document.getElementById('sliders');
+  var shakeBtn = document.getElementById('shakeBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var copyTop = document.getElementById('copyTop');
+  var copyTopLabel = document.getElementById('copyTopLabel');
+  var copyCode = document.getElementById('copyCode');
+  var copyCodeLabel = document.getElementById('copyCodeLabel');
+  var codeEffect = document.getElementById('codeEffect');
+  var statusEl = document.getElementById('copyStatus');
+  var snippet = document.getElementById('snippetCode');
+  var radios = Array.prototype.slice.call(document.querySelectorAll('input[name="effect"]'));
+
+  var EFFECTS = {
+    tilt: {
+      title: 'tilt shift',
+      caption: 'Tilt shift',
+      baseSel: '.tst__base',
+      files: 'tilt-shift-text.css + .js',
+      text: 'reality',
+      color: { key: 'halo', label: 'Цвет ореола' },
+      shake: false,
+      defaults: { angle: 15.5, focus: 57, width: 0.10, falloff: 0.50, blur: 0.062, stretch: 1.25, curve: 1.1, layers: 12, halo: '#0e5c6d' },
+      presets: [
+        { id: 'ref',  label: 'Референс', params: { angle: 15.5, focus: 57, width: 0.10, falloff: 0.50, blur: 0.062, stretch: 1.25 } },
+        { id: 'soft', label: 'Мягкий',   params: { angle: 11,   focus: 51, width: 0.14, falloff: 0.70, blur: 0.042, stretch: 1.35 } },
+        { id: 'film', label: 'Плёнка',   params: { angle: 22,   focus: 58, width: 0.07, falloff: 0.46, blur: 0.078, stretch: 1.45 } }
+      ],
+      params: [
+        { key: 'angle',   label: 'Наклон плоскости',    min: 0,    max: 35,  step: 0.5,   digits: 1, unit: '°' },
+        { key: 'focus',   label: 'Положение фокуса',    min: 20,   max: 80,  step: 1,     digits: 0, unit: '%' },
+        { key: 'width',   label: 'Ширина резкой зоны',  min: 0,    max: 0.2, step: 0.005, digits: 3, unit: ' em' },
+        { key: 'falloff', label: 'Длина перехода',      min: 0.3,  max: 1.3, step: 0.02,  digits: 2, unit: ' em' },
+        { key: 'blur',    label: 'Сила размытия',       min: 0.02, max: 0.14, step: 0.002, digits: 3, unit: ' em' },
+        { key: 'stretch', label: 'Растяжение ореола',   min: 1,    max: 2,   step: 0.05,  digits: 2, unit: '×' }
+      ]
+    },
+    sand: {
+      title: 'песок',
+      caption: 'Песок',
+      baseSel: '.st__base',
+      files: 'sand-text.css + .js',
+      text: 'Dissolve',
+      color: { key: 'ink', label: 'Цвет чернил' },
+      shake: true,
+      defaults: { density: 0.84, grain: 1.3, scatter: 0.125, dust: 0.62, drift: 0.055, wind: 22, clump: 0.58, seed: 7, ink: '#1d1d1f' },
+      presets: [
+        { id: 'ref',  label: 'Референс', params: { density: 0.84, grain: 1.3,  scatter: 0.125, dust: 0.62, drift: 0.055, wind: 22, clump: 0.58 } },
+        { id: 'dust', label: 'Пыль',     params: { density: 0.64, grain: 1.2,  scatter: 0.16,  dust: 0.78, drift: 0.07,  wind: 12, clump: 0.55 } },
+        { id: 'fade', label: 'Распад',   params: { density: 0.56, grain: 1.45, scatter: 0.10,  dust: 0.55, drift: 0.045, wind: 32, clump: 0.72 } }
+      ],
+      params: [
+        { key: 'density', label: 'Плотность',         min: 0.3,  max: 1.2,  step: 0.01,  digits: 2, unit: '' },
+        { key: 'grain',   label: 'Зерно',             min: 0.7,  max: 2.6,  step: 0.05,  digits: 2, unit: ' px' },
+        { key: 'scatter', label: 'Разлёт пыли',       min: 0.03, max: 0.24, step: 0.005, digits: 3, unit: ' em' },
+        { key: 'dust',    label: 'Количество пыли',   min: 0,    max: 1.2,  step: 0.02,  digits: 2, unit: '' },
+        { key: 'drift',   label: 'Снос ветром',       min: 0,    max: 0.16, step: 0.005, digits: 3, unit: ' em' },
+        { key: 'wind',    label: 'Направление ветра', min: -180, max: 180,  step: 1,     digits: 0, unit: '°' }
+      ]
+    }
   };
 
-  function init() {
-    var wordEl = document.getElementById('specimen');
-    var ctrl = window.TiltShiftText && window.TiltShiftText.get(wordEl);
-    if (!ctrl) return;
+  function clone(o) { return Object.assign({}, o); }
 
-    var plate = document.querySelector('.plate');
-    var textInput = document.getElementById('textInput');
-    var haloInput = document.getElementById('haloColor');
-    var haloHex = document.getElementById('haloHex');
-    var readout = document.getElementById('plateReadout');
-    var snippet = document.getElementById('snippetCode');
-    var statusEl = document.getElementById('copyStatus');
-    var resetBtn = document.getElementById('resetBtn');
-    var copyTop = document.getElementById('copyTop');
-    var copyCode = document.getElementById('copyCode');
-    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-preset]'));
-    var ranges = {};
-    var outputs = {};
-    PARAMS.forEach(function (p) {
-      ranges[p.key] = document.getElementById('r-' + p.id);
-      outputs[p.key] = document.getElementById('o-' + p.id);
-    });
+  var state = {
+    effect: 'tilt',
+    tilt: { params: clone(EFFECTS.tilt.defaults), text: EFFECTS.tilt.text, preset: 'ref' },
+    sand: { params: clone(EFFECTS.sand.defaults), text: EFFECTS.sand.text, preset: 'ref' }
+  };
 
-    var state = {
-      angle: ctrl.opts.angle,
-      focus: ctrl.opts.focus,
-      width: ctrl.opts.width,
-      falloff: ctrl.opts.falloff,
-      blur: ctrl.opts.blur,
-      stretch: ctrl.opts.stretch,
-      halo: (ctrl.opts.halo || '#0e5c6d').toUpperCase()
-    };
+  var ctrl = null;
+  var ranges = {};
+  var outputs = {};
 
-    /* ---------- snippet ---------- */
+  function pctOf(input, v) {
+    var min = parseFloat(input.min), max = parseFloat(input.max);
+    if (!(max > min)) return 0;
+    return Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
+  }
 
-    function esc(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function paramText(p, v) {
+    return (p.digits === 0 ? String(Math.round(v)) : v.toFixed(p.digits)) + p.unit;
+  }
+
+  function trimNum(v, digits) {
+    return v.toFixed(digits).replace(/\.?0+$/, '') || '0';
+  }
+
+  /* ---------- readout & snippet ---------- */
+
+  function currentText(effect) {
+    var t = state[effect].text;
+    return t && t.trim() ? t.trim() : EFFECTS[effect].text;
+  }
+
+  function renderMeta() {
+    var eff = state.effect;
+    var p = state[eff].params;
+    var text = currentText(eff);
+    var line;
+    if (eff === 'tilt') {
+      line = text + ' — наклон ' + p.angle.toFixed(1) + '°, размытие ' + p.blur.toFixed(3) + ' em, ' + p.layers + ' слоёв';
+    } else {
+      line = text + ' — плотность ' + p.density.toFixed(2) + ', зерно ' + p.grain.toFixed(2) + ' px, сид ' + p.seed;
     }
+    readoutEl.textContent = line;
+    filesEl.textContent = EFFECTS[eff].files;
+  }
 
-    function hl(raw) {
-      if (!raw) return '';
-      if (raw.indexOf('<!--') === 0) return '<span class="c">' + esc(raw) + '</span>';
-      var out = esc(raw);
-      out = out.replace(/(&lt;\/?)([a-zA-Z0-9-]+)/g, '$1<span class="k">$2</span>');
-      out = out.replace(/([a-zA-Z-]+)=(&quot;.*?&quot;)/g, '<span class="a">$1</span>=<span class="s">$2</span>');
-      return out;
-    }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-    function angleText(v) {
-      return v % 1 === 0 ? String(v) : v.toFixed(1);
-    }
+  function hl(raw) {
+    if (!raw) return '';
+    if (raw.indexOf('<!--') === 0) return '<span class="c">' + esc(raw) + '</span>';
+    var out = esc(raw);
+    out = out.replace(/(&lt;\/?)([a-zA-Z0-9-]+)/g, '$1<span class="t">$2</span>');
+    out = out.replace(/([a-zA-Z-]+)=(&quot;.*?&quot;)/g, '<span class="a">$1</span>=<span class="s">$2</span>');
+    return out;
+  }
 
-    function snippetLines() {
-      var text = textInput.value.trim() || 'reality';
+  function snippetLines() {
+    var eff = state.effect;
+    var p = state[eff].params;
+    var text = currentText(eff);
+    if (eff === 'tilt') {
       return [
         '<link rel="stylesheet" href="tilt-shift-text.css">',
         '<script src="tilt-shift-text.js" defer></' + 'script>',
         '',
-        '<!-- шрифт, размер и color — ваши: color задаёт чернила -->',
+        '<!-- шрифт, размер и color — ваши: color задаёт цвет чернил -->',
         '<h1 class="title"',
         '    data-tst',
-        '    data-tst-angle="' + angleText(state.angle) + '"',
-        '    data-tst-focus="' + Math.round(state.focus) + '"',
-        '    data-tst-width="' + state.width.toFixed(3) + '"',
-        '    data-tst-falloff="' + state.falloff.toFixed(2) + '"',
-        '    data-tst-blur="' + state.blur.toFixed(3) + '"',
-        '    data-tst-stretch="' + state.stretch.toFixed(2) + '"',
-        '    data-tst-curve="' + ctrl.opts.curve + '"',
-        '    data-tst-layers="' + ctrl.opts.layers + '"',
-        '    data-tst-halo="' + state.halo.toLowerCase() + '">' + text + '</h1>'
+        '    data-tst-angle="' + trimNum(p.angle, 1) + '"',
+        '    data-tst-focus="' + Math.round(p.focus) + '"',
+        '    data-tst-width="' + p.width.toFixed(3) + '"',
+        '    data-tst-falloff="' + p.falloff.toFixed(2) + '"',
+        '    data-tst-blur="' + p.blur.toFixed(3) + '"',
+        '    data-tst-stretch="' + p.stretch.toFixed(2) + '"',
+        '    data-tst-curve="' + p.curve + '"',
+        '    data-tst-layers="' + p.layers + '"',
+        '    data-tst-halo="' + p.halo.toLowerCase() + '">' + text + '</h1>'
       ];
     }
+    return [
+      '<link rel="stylesheet" href="sand-text.css">',
+      '<script src="sand-text.js" defer></' + 'script>',
+      '',
+      '<!-- шрифт, размер и color — ваши: color задаёт цвет зёрен -->',
+      '<h1 class="title"',
+      '    data-sand',
+      '    data-sand-density="' + p.density.toFixed(2) + '"',
+      '    data-sand-grain="' + p.grain.toFixed(2) + '"',
+      '    data-sand-scatter="' + p.scatter.toFixed(3) + '"',
+      '    data-sand-dust="' + p.dust.toFixed(2) + '"',
+      '    data-sand-drift="' + p.drift.toFixed(3) + '"',
+      '    data-sand-wind="' + Math.round(p.wind) + '"',
+      '    data-sand-clump="' + p.clump.toFixed(2) + '"',
+      '    data-sand-seed="' + p.seed + '"',
+      '    data-sand-ink="' + p.ink.toLowerCase() + '">' + text + '</h1>'
+    ];
+  }
 
-    function snippetPlain() {
-      return snippetLines().join('\n');
+  function snippetPlain() { return snippetLines().join('\n'); }
+
+  function renderSnippet() {
+    snippet.innerHTML = snippetLines().map(hl).join('\n');
+    codeEffect.textContent = EFFECTS[state.effect].title;
+  }
+
+  /* ---------- controls ---------- */
+
+  function setPressed(id) {
+    Array.prototype.forEach.call(presetsEl.children, function (chip) {
+      chip.setAttribute('aria-pressed', chip.dataset.preset === id ? 'true' : 'false');
+    });
+  }
+
+  function syncSlider(p, v) {
+    var input = ranges[p.key], out = outputs[p.key];
+    if (input) {
+      input.value = String(v);
+      input.style.setProperty('--pct', pctOf(input, v).toFixed(2) + '%');
     }
+    if (out) out.textContent = paramText(p, v);
+  }
 
-    function renderSnippet() {
-      snippet.innerHTML = snippetLines().map(hl).join('\n');
-    }
+  function syncAllSliders() {
+    var eff = EFFECTS[state.effect];
+    var p = state[state.effect].params;
+    eff.params.forEach(function (cfg) { syncSlider(cfg, p[cfg.key]); });
+  }
 
-    /* ---------- readout & controls ---------- */
+  function renderControls() {
+    var effKey = state.effect;
+    var eff = EFFECTS[effKey];
+    var st = state[effKey];
+    var p = st.params;
 
-    function renderReadout() {
-      var text = textInput.value.trim() || 'reality';
-      readout.textContent = text + ' · ' + state.angle.toFixed(1) + '° · ' + state.blur.toFixed(3) + ' em';
-    }
+    // presets
+    presetsEl.textContent = '';
+    eff.presets.forEach(function (pr) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.dataset.preset = pr.id;
+      chip.textContent = pr.label;
+      chip.setAttribute('aria-pressed', st.preset === pr.id ? 'true' : 'false');
+      chip.addEventListener('click', function () { applyPreset(pr.id); });
+      presetsEl.appendChild(chip);
+    });
+    presetsRow.hidden = false;
 
-    function syncControl(p) {
-      var input = ranges[p.key];
-      var out = outputs[p.key];
-      var v = state[p.key];
-      if (input) {
-        input.value = String(v);
-        var min = parseFloat(input.min), max = parseFloat(input.max);
-        var pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
-        input.style.setProperty('--pct', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
-      }
-      if (out) out.textContent = p.fmt(v);
-    }
+    // colour
+    colorLabel.textContent = eff.color.label;
+    colorInput.value = String(p[eff.color.key]).toLowerCase();
+    colorHex.textContent = String(p[eff.color.key]).toUpperCase();
 
-    function syncAll() {
-      PARAMS.forEach(syncControl);
-      haloInput.value = state.halo.toLowerCase();
-      haloHex.textContent = state.halo.toUpperCase();
-    }
+    // shake
+    shakeBtn.hidden = !eff.shake;
 
-    function setPressed(name) {
-      chips.forEach(function (chip) {
-        chip.setAttribute('aria-pressed', chip.getAttribute('data-preset') === name ? 'true' : 'false');
-      });
-    }
+    // sliders
+    slidersEl.textContent = '';
+    ranges = {};
+    outputs = {};
+    eff.params.forEach(function (cfg) {
+      var wrap = document.createElement('div');
+      wrap.className = 'slider';
 
-    function applyToLibrary() {
-      ctrl.update({
-        angle: state.angle,
-        focus: state.focus,
-        width: state.width,
-        falloff: state.falloff,
-        blur: state.blur,
-        stretch: state.stretch,
-        halo: state.halo
-      });
-      renderReadout();
-      renderSnippet();
-    }
+      var head = document.createElement('div');
+      head.className = 'slider__head';
 
-    function applyPreset(name) {
-      var preset = PRESETS[name];
-      if (!preset) return;
-      Object.keys(preset).forEach(function (k) { state[k] = preset[k]; });
-      syncAll();
-      setPressed(name);
-      applyToLibrary();
-    }
+      var label = document.createElement('label');
+      label.htmlFor = 'r-' + cfg.key;
+      label.textContent = cfg.label;
 
-    /* ---------- text & fit ---------- */
+      var out = document.createElement('output');
+      out.id = 'o-' + cfg.key;
+      out.htmlFor = 'r-' + cfg.key;
 
-    function fitWord() {
-      wordEl.style.setProperty('--fit', '1');
-      var base = wordEl.querySelector('.tst__base');
-      if (!base) return;
-      var range = document.createRange();
-      range.selectNodeContents(base);
-      var textW = range.getBoundingClientRect().width;
-      var cs = getComputedStyle(wordEl);
-      var avail = wordEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      var fit = 1;
-      if (textW > 0 && avail > 0 && textW > avail) {
-        fit = Math.max(0.25, (avail / textW) * 0.985);
-      }
-      wordEl.style.setProperty('--fit', fit.toFixed(4));
-      wordEl.style.setProperty('--fit-pt', ((1 - fit) * 14).toFixed(2) + 'cqw');
-      ctrl.refresh();
-    }
+      head.appendChild(label);
+      head.appendChild(out);
 
-    function setText(raw) {
-      var shown = raw.length ? raw : '\u00a0';
-      ctrl.setText(shown);
-      fitWord();
-      renderReadout();
-      renderSnippet();
-    }
+      var input = document.createElement('input');
+      input.type = 'range';
+      input.id = 'r-' + cfg.key;
+      input.min = String(cfg.min);
+      input.max = String(cfg.max);
+      input.step = String(cfg.step);
 
-    /* ---------- events ---------- */
-
-    PARAMS.forEach(function (p) {
-      var input = ranges[p.key];
-      if (!input) return;
       input.addEventListener('input', function () {
-        state[p.key] = parseFloat(input.value);
-        syncControl(p);
+        var v = parseFloat(input.value);
+        state[effKey].params[cfg.key] = v;
+        state[effKey].preset = null;
         setPressed(null);
-        applyToLibrary();
+        syncSlider(cfg, v);
+        applyParams(effKey === 'tilt');
       });
+
+      wrap.appendChild(head);
+      wrap.appendChild(input);
+      slidersEl.appendChild(wrap);
+
+      ranges[cfg.key] = input;
+      outputs[cfg.key] = out;
+      syncSlider(cfg, p[cfg.key]);
     });
+  }
 
-    textInput.addEventListener('input', function () {
-      setText(textInput.value);
-    });
+  function applyPreset(id) {
+    var effKey = state.effect;
+    var eff = EFFECTS[effKey];
+    var preset = null;
+    eff.presets.forEach(function (pr) { if (pr.id === id) preset = pr; });
+    if (!preset) return;
+    Object.keys(preset.params).forEach(function (k) { state[effKey].params[k] = preset.params[k]; });
+    state[effKey].preset = id;
+    setPressed(id);
+    syncAllSliders();
+    applyParams(effKey === 'tilt');
+  }
 
-    textInput.addEventListener('blur', function () {
-      if (!textInput.value.trim()) {
-        textInput.value = 'reality';
-        setText('reality');
-      }
-    });
+  /* ---------- library controller ---------- */
 
-    haloInput.addEventListener('input', function () {
-      state.halo = haloInput.value.toUpperCase();
-      haloHex.textContent = state.halo;
-      setPressed(null);
-      applyToLibrary();
-    });
-
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        applyPreset(chip.getAttribute('data-preset'));
-      });
-    });
-
-    resetBtn.addEventListener('click', function () {
-      textInput.value = 'reality';
-      setText('reality');
-      applyPreset('ref');
-    });
-
-    /* ---------- copy ---------- */
-
-    var statusTimer = 0;
-    var labelTimers = new WeakMap();
-
-    function setStatus(msg, ok) {
-      statusEl.textContent = msg;
-      statusEl.classList.toggle('is-ok', !!ok);
-      window.clearTimeout(statusTimer);
-      if (msg) {
-        statusTimer = window.setTimeout(function () {
-          statusEl.textContent = '';
-          statusEl.classList.remove('is-ok');
-        }, 2600);
-      }
+  function libOptions(effKey) {
+    var p = state[effKey].params;
+    if (effKey === 'tilt') {
+      return { angle: p.angle, focus: p.focus, width: p.width, falloff: p.falloff, blur: p.blur, stretch: p.stretch, curve: p.curve, layers: p.layers, halo: p.halo };
     }
+    return { density: p.density, grain: p.grain, scatter: p.scatter, dust: p.dust, drift: p.drift, wind: p.wind, clump: p.clump, seed: p.seed, ink: p.ink };
+  }
 
-    function flashButton(btn) {
-      if (!btn) return;
-      if (!labelTimers.has(btn)) {
-        btn.dataset.label = btn.textContent;
-        labelTimers.set(btn, 0);
-      }
-      btn.textContent = 'Скопировано';
-      btn.classList.add('is-done');
-      window.clearTimeout(labelTimers.get(btn));
-      labelTimers.set(btn, window.setTimeout(function () {
-        btn.textContent = btn.dataset.label;
-        btn.classList.remove('is-done');
-      }, 1800));
-    }
-
-    function fallbackCopy(text) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      ta.remove();
-      return ok;
-    }
-
-    function copySnippet(btn) {
-      var text = snippetPlain();
-      var done = function () {
-        flashButton(btn);
-        setStatus('Код скопирован в буфер обмена.', true);
-      };
-      var fail = function () {
-        setStatus('Браузер не дал доступ к буферу — выделите код в блоке ниже.', false);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(function () {
-          if (fallbackCopy(text)) done(); else fail();
-        });
-      } else if (fallbackCopy(text)) {
-        done();
-      } else {
-        fail();
-      }
-    }
-
-    copyTop.addEventListener('click', function () { copySnippet(copyTop); });
-    copyCode.addEventListener('click', function () { copySnippet(copyCode); });
-
-    /* ---------- resize ---------- */
-
-    if (typeof ResizeObserver !== 'undefined') {
-      var rAF = 0;
-      var ro = new ResizeObserver(function () {
-        if (rAF) cancelAnimationFrame(rAF);
-        rAF = requestAnimationFrame(function () {
-          rAF = 0;
-          fitWord();
-        });
-      });
-      ro.observe(plate);
-    } else {
-      window.addEventListener('resize', fitWord);
-    }
-
-    /* ---------- start ---------- */
-
-    syncAll();
-    setPressed('ref');
-    renderReadout();
+  function applyParams(refit) {
+    if (!ctrl) return;
+    ctrl.update(libOptions(state.effect));
+    if (refit) fitWord();
+    renderMeta();
     renderSnippet();
-    fitWord();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  function createController() {
+    var effKey = state.effect;
+    var opts = libOptions(effKey);
+    if (effKey === 'tilt') {
+      ctrl = window.TiltShiftText.create(word, opts);
+    } else {
+      ctrl = window.SandText.create(word, opts);
+    }
   }
+
+  function fitWord() {
+    if (!ctrl) return;
+    var effKey = state.effect;
+    var eff = EFFECTS[effKey];
+    var p = state[effKey].params;
+
+    word.style.setProperty('--fit', '1');
+    var base = word.querySelector(eff.baseSel);
+    if (!base) return;
+    var range = document.createRange();
+    range.selectNodeContents(base);
+    var textW = range.getBoundingClientRect().width;
+    var cs = getComputedStyle(word);
+    var fs = parseFloat(cs.fontSize) || 16;
+    var padL = parseFloat(cs.paddingLeft) || 0;
+    var padR = parseFloat(cs.paddingRight) || 0;
+    var avail = word.clientWidth - padL - padR;
+
+    // Reserve room for the halo (tilt) or the dust cloud (sand) so neither is
+    // ever clipped by the stage edge, whatever the sliders say.
+    var halo = effKey === 'tilt'
+      ? (p.blur * p.stretch + 0.07) * fs
+      : 0.20 * fs;
+
+    var fit = 1;
+    if (textW > 0 && avail > 0) {
+      fit = Math.min(1, (avail * 0.985) / (textW + halo));
+      fit = Math.max(0.2, fit);
+    }
+    word.style.setProperty('--fit', fit.toFixed(4));
+    if (effKey === 'tilt') {
+      word.style.setProperty('--fit-pt', ((1 - fit) * 9).toFixed(2) + 'cqw');
+    } else {
+      word.style.removeProperty('--fit-pt');
+    }
+    ctrl.refresh();
+  }
+
+  function activateEffect(effect) {
+    if (!EFFECTS[effect]) return;
+    if (ctrl) { ctrl.destroy(); ctrl = null; }
+    word.removeAttribute('style');
+    state.effect = effect;
+    word.textContent = state[effect].text || EFFECTS[effect].text;
+    stage.dataset.effect = effect;
+    caption.textContent = EFFECTS[effect].caption;
+    textInput.value = state[effect].text;
+    radios.forEach(function (r) { r.checked = r.value === effect; });
+    renderControls();
+    createController();
+    fitWord();
+    renderMeta();
+    renderSnippet();
+  }
+
+  /* ---------- events ---------- */
+
+  radios.forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      if (radio.checked) activateEffect(radio.value);
+    });
+  });
+
+  textInput.addEventListener('input', function () {
+    var effKey = state.effect;
+    state[effKey].text = textInput.value;
+    if (!ctrl) return;
+    ctrl.setText(textInput.value.length ? textInput.value : '\u00a0');
+    fitWord();
+    renderMeta();
+    renderSnippet();
+  });
+
+  textInput.addEventListener('blur', function () {
+    var effKey = state.effect;
+    if (!textInput.value.trim()) {
+      state[effKey].text = EFFECTS[effKey].text;
+      textInput.value = state[effKey].text;
+      ctrl.setText(state[effKey].text);
+      fitWord();
+      renderMeta();
+      renderSnippet();
+    }
+  });
+
+  colorInput.addEventListener('input', function () {
+    var effKey = state.effect;
+    var key = EFFECTS[effKey].color.key;
+    state[effKey].params[key] = colorInput.value.toUpperCase();
+    state[effKey].preset = null;
+    setPressed(null);
+    colorHex.textContent = state[effKey].params[key];
+    applyParams(false);
+  });
+
+  shakeBtn.addEventListener('click', function () {
+    if (state.effect !== 'sand' || !ctrl || !ctrl.shake) return;
+    ctrl.shake();
+    state.sand.params.seed = ctrl.opts.seed;
+    renderMeta();
+    renderSnippet();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    var effKey = state.effect;
+    state[effKey].params = clone(EFFECTS[effKey].defaults);
+    state[effKey].preset = 'ref';
+    state[effKey].text = EFFECTS[effKey].text;
+    textInput.value = state[effKey].text;
+    ctrl.setText(state[effKey].text);
+    renderControls();
+    applyParams(true);
+  });
+
+  /* ---------- copy ---------- */
+
+  var statusTimer = 0;
+  var btnTimers = new WeakMap();
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+    window.clearTimeout(statusTimer);
+    if (msg) {
+      statusTimer = window.setTimeout(function () { statusEl.textContent = ''; }, 3000);
+    }
+  }
+
+  function flashButton(btn, labelEl) {
+    if (!btn || !labelEl) return;
+    if (!btnTimers.has(btn)) {
+      btn.dataset.label = labelEl.textContent;
+      btnTimers.set(btn, 0);
+    }
+    labelEl.textContent = 'Скопировано';
+    btn.classList.add('is-done');
+    window.clearTimeout(btnTimers.get(btn));
+    btnTimers.set(btn, window.setTimeout(function () {
+      labelEl.textContent = btn.dataset.label;
+      btn.classList.remove('is-done');
+    }, 1800));
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  function copySnippet(btn, labelEl) {
+    var text = snippetPlain();
+    var done = function () {
+      flashButton(btn, labelEl);
+      setStatus('Код скопирован в буфер обмена.');
+    };
+    var fail = function () {
+      setStatus('Не удалось скопировать. Выделите код в блоке и нажмите Ctrl+C.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        if (fallbackCopy(text)) done(); else fail();
+      });
+    } else if (fallbackCopy(text)) {
+      done();
+    } else {
+      fail();
+    }
+  }
+
+  copyTop.addEventListener('click', function () { copySnippet(copyTop, copyTopLabel); });
+  copyCode.addEventListener('click', function () { copySnippet(copyCode, copyCodeLabel); });
+
+  /* ---------- resize & fonts ---------- */
+
+  var fitRaf = 0;
+  function scheduleFit() {
+    if (fitRaf) return;
+    fitRaf = requestAnimationFrame(function () {
+      fitRaf = 0;
+      fitWord();
+    });
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(scheduleFit).observe(stage);
+  } else {
+    window.addEventListener('resize', scheduleFit);
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleFit);
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', scheduleFit);
+  }
+
+  /* ---------- start ---------- */
+
+  renderControls();
+  createController();
+  fitWord();
+  renderMeta();
+  renderSnippet();
 })();
 </script>
 </body>
